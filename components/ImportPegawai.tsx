@@ -38,7 +38,12 @@ const COLUMNS = [
   { key: "subUnit",        header: "Sub Unit",          required: false },
   { key: "ruangan",        header: "Ruangan",           required: false },
   { key: "jabatan",        header: "Jabatan",           required: false },
+  { key: "golongan",       header: "Golongan",          required: false },
+  { key: "tanggalLahir",   header: "Tanggal Lahir",     required: false },
+  { key: "noTelepon",      header: "No. Telepon",       required: false },
+  { key: "email",          header: "Email",             required: false },
   { key: "tanggalMasuk",   header: "Tanggal Masuk",     required: false },
+  { key: "expireSIP",      header: "Expire SIP",        required: false },
   { key: "linkSTR",        header: "Link STR",          required: false },
   { key: "linkSIP",        header: "Link SIP",          required: false },
   { key: "linkIjazah",     header: "Link Ijazah",       required: false },
@@ -87,7 +92,28 @@ const HEADER_ALIASES: Record<string, string> = {
   "link sertifikat": "linkSertifikat",
   sertifikat: "linkSertifikat",
   sertifikasi: "linkSertifikat",
-};
+  // New fields for missing Pegawai props
+  golongan: "golongan",
+  "golongan/ruang": "golongan",
+  gol: "golongan",
+  "tanggal lahir": "tanggalLahir",
+  "tgl lahir": "tanggalLahir",
+  lahir: "tanggalLahir",
+  dob: "tanggalLahir",
+  "date of birth": "tanggalLahir",
+  "no telepon": "noTelepon",
+  telepon: "noTelepon",
+  "no hp": "noTelepon",
+  hp: "noTelepon",
+  phone: "noTelepon",
+  nomorhp: "noTelepon",
+  email: "email",
+  "expire sip": "expireSIP",
+  "kadaluarsa sip": "expireSIP",
+  "sip expire": "expireSIP",
+  "expire_sip": "expireSIP",
+  expiresip: "expireSIP",
+ };
 
 // ─── Helper: parse tanggal fleksibel ─────────────────────────────────────────
 
@@ -219,10 +245,32 @@ function validateRow(
     warnings.push(`Ruangan "${ruangan}" belum ada di daftar, akan tetap disimpan`);
   }
 
+  // Extract additional Pegawai fields
+  const golongan = get("golongan");
+  const tanggalLahirRaw = getRaw("tanggalLahir");
+  const tanggalLahir = headerMap["tanggalLahir"] !== undefined ? parseDateFlex(tanggalLahirRaw) : "";
+  if (headerMap["tanggalLahir"] !== undefined && tanggalLahirRaw && !tanggalLahir) {
+    warnings.push(`Format tanggal lahir tidak dikenali: "${tanggalLahirRaw}". Gunakan DD/MM/YYYY atau YYYY-MM-DD`);
+  }
+
+  const noTelepon = get("noTelepon");
+  const emailRaw = get("email");
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (headerMap["email"] !== undefined && emailRaw && !emailRegex.test(emailRaw)) {
+    warnings.push(`Format email tidak valid: "${emailRaw}"`);
+  }
+  const email = emailRaw || "";
+
+  const expireSIPRaw = getRaw("expireSIP");
+  const expireSIP = headerMap["expireSIP"] !== undefined ? parseDateFlex(expireSIPRaw) : "";
+  if (headerMap["expireSIP"] !== undefined && expireSIPRaw && !expireSIP) {
+    warnings.push(`Format expire SIP tidak dikenali: "${expireSIPRaw}". Gunakan DD/MM/YYYY atau YYYY-MM-DD`);
+  }
+
   const tanggalRaw = getRaw("tanggalMasuk");
   const tanggalMasuk = headerMap["tanggalMasuk"] !== undefined ? parseDateFlex(tanggalRaw) : "";
   if (headerMap["tanggalMasuk"] !== undefined && tanggalRaw && !tanggalMasuk) {
-    warnings.push(`Format tanggal tidak dikenali: "${tanggalRaw}". Gunakan DD/MM/YYYY atau YYYY-MM-DD`);
+    warnings.push(`Format tanggal masuk tidak dikenali: "${tanggalRaw}". Gunakan DD/MM/YYYY atau YYYY-MM-DD`);
   }
 
   return {
@@ -235,7 +283,12 @@ function validateRow(
       subUnit,
       ruangan,
       jabatan: get("jabatan"),
+      golongan: golongan || "",
+      tanggalLahir,
+      noTelepon: noTelepon || "",
+      email,
       tanggalMasuk,
+      expireSIP,
       linkSTR: get("linkSTR"),
       linkSIP: get("linkSIP"),
       linkIjazah: get("linkIjazah"),
@@ -419,7 +472,7 @@ export default function ImportPegawai({ ruanganList, onClose, onImported, onBulk
       .filter((r) => r.status !== "error" || skipErrors);
     const finalImport = skipErrors
       ? rows.filter((r) => r.status !== "error")
-      : rows.filter((r) => r.status === "valid" || r.status === "warning");
+      : rows.filter((r) => r.status === "valid");
 
     setImporting(true); setImportProgress(0);
     try {
