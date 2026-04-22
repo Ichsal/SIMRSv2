@@ -60,7 +60,7 @@ export function exportPegawaiToCSV(data: Pegawai[], filename = "data_pegawai"): 
     p.email || "-",
     p.linkSTR ? "Ada" : "Tidak Ada",
     p.linkSIP ? "Ada" : "Tidak Ada",
-    p.expireSTR || "-",
+    "-",  // STR seumur hidup
     p.expireSIP || "-",
     p.linkIjazah ? "Ada" : "Tidak Ada",
     p.linkSK ? "Ada" : "Tidak Ada",

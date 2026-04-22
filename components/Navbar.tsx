@@ -3,7 +3,8 @@
 import {
   Hospital, Menu, X, CloudUpload, DoorOpen, FileSpreadsheet,
   Database, Wifi, WifiOff, LogOut, Users, ChevronDown, KeyRound,
-  TrendingUp, CalendarClock, HardDriveDownload
+  TrendingUp, CalendarClock, HardDriveDownload,
+  Folder
 } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { SessionUser, ROLE_LABEL, ROLE_COLOR, PERMISSIONS, authService } from "@/lib/auth";
@@ -16,6 +17,7 @@ interface Props {
   onOpenImport?: () => void;
   onOpenSetup?: () => void;
   onOpenUsers?: () => void;
+  onOpenBulkDocs?: () => void;
   onChangePassword?: () => void;
   onOpenKGB?: () => void;
   onOpenAbsensi?: () => void;
@@ -60,6 +62,14 @@ export default function Navbar({
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, []);
+
+
+
+
+
+  function onOpenBulkDocs(event: MouseEvent<HTMLButtonElement, MouseEvent>): void {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <header
@@ -126,11 +136,20 @@ export default function Navbar({
             </button>
           )}
           {perms.canUpload && canSee("upload") && (
-            <button onClick={onOpenUpload}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white hover:bg-white/8 transition-all">
-              <CloudUpload className="w-3.5 h-3.5" />
-              Upload
-            </button>
+            <>
+              <button onClick={onOpenUpload}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white hover:bg-white/8 transition-all">
+                <CloudUpload className="w-3.5 h-3.5" />
+                Upload
+              </button>
+              {onOpenBulkDocs && (
+                <button onClick={onOpenBulkDocs}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white/70 hover:text-white hover:bg-white/8 transition-all">
+                  <Folder className="w-3.5 h-3.5" />
+                  Bulk Docs
+                </button>
+              )}
+            </>
           )}
 
           {/* Export / Backup */}

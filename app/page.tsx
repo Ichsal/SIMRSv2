@@ -18,7 +18,9 @@ import ManajemenUser from "@/components/ManajemenUser";
 import ExportBackup from "@/components/ExportBackup";
 import KGBModule from "@/components/KGBModule";
 import AbsensiModule from "@/components/AbsensiModule";
+import BulkUploadDocs from "@/components/BulkUploadDocs";
 import ToastNotification, { useToast } from "@/components/ToastNotification";
+import type { BulkParsedDocument } from "@/lib/types";
 import { Pegawai, FilterState } from "@/lib/types";
 import { pegawaiService, ruanganService } from "@/lib/storage";
 import { authService, SessionUser, PERMISSIONS } from "@/lib/auth";
@@ -34,6 +36,7 @@ type Modal =
   | { type: "delete"; pegawai: Pegawai }
   | { type: "upload"; pegawai: Pegawai }
   | { type: "uploadPick" }
+  | { type: "bulkDocs" }
   | { type: "ruangan" }
   | { type: "import" }
   | { type: "setup" }
@@ -200,6 +203,7 @@ export default function HomePage() {
         onOpenKGB={() => setModal({ type: "kgb" })}
         onOpenAbsensi={() => setModal({ type: "absensi" })}
         onOpenExport={perms.canImport ? () => setModal({ type: "export" }) : undefined}
+        onOpenBulkDocs={perms.canUpload ? () => setModal({ type: "bulkDocs" }) : undefined}
         isConnected={!!sheetsUrl}
         kgbJatuhTempo={kgbJatuhTempo}
         absensiMenunggu={absensiMenunggu}
@@ -422,6 +426,16 @@ export default function HomePage() {
           data={data}
           onClose={() => setModal(null)}
           onRestored={() => { loadData(); setModal(null); }}
+        />
+      )}
+
+      {modal?.type === "bulkDocs" && (
+        <BulkUploadDocs
+          onClose={() => setModal(null)}
+          onImported={(count) => { 
+            showToast(`${count} dokumen berhasil diupdate`); 
+            loadData(); 
+          }}
         />
       )}
 
